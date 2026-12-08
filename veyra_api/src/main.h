@@ -18,6 +18,10 @@ public:
     ServerConfig Config;
     Leaderboard LeaderboardApi;
     
+private:
+
+    httplib::Server RequestServer;
+
 public:
 
     bool Run();
@@ -25,5 +29,10 @@ public:
 private:
 
     static void OnHealthRequested(const httplib::Request&, httplib::Response& response);
+
+private:
+
+    void LoadVariables();
+    void InitRequestServer();
 
 };

@@ -1,5 +1,6 @@
 #include "main.h"
 #include <iostream>
+#include <cstdlib>
 
 int main()
 {
@@ -16,20 +17,32 @@ int main()
 
 bool VeyraApp::Run()
 {
-    httplib::Server requestServer;
-
-    requestServer.Get("/health", OnHealthRequested);
-    LeaderboardApi.RegisterRoutes(requestServer);
+    LoadVariables();
+    InitRequestServer();
 
     std::cout << "Starting Veyra at http://" << Config.Host << ':' << Config.Port << '\n';
 
-    if (!requestServer.listen(Config.Host, Config.Port))
+    if (!RequestServer.listen(Config.Host, Config.Port))
     {
         std::cerr << "Failed to listen on " << Config.Host << ':' << Config.Port << '\n';
         return 1;
     }
     
     return 0;
+}
+
+void VeyraApp::LoadVariables()
+{
+    if (const char* host = std::getenv("VEYRA_HOST"))
+    {
+        Config.Host = host;
+    }
+}
+
+void VeyraApp::InitRequestServer()
+{
+    RequestServer.Get("/health", OnHealthRequested);
+    LeaderboardApi.RegisterRoutes(RequestServer);
 }
 
 void VeyraApp::OnHealthRequested(const httplib::Request&, httplib::Response& response)
