@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: veyra
+      POSTGRES_USER: veyra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD on terminal}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+  api:
+    build: ./veyra_api
+    ports:
+      - "127.0.0.1:8081:8080"
+
+volumes:
+  postgres_data:
