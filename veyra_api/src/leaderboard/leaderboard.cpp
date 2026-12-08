@@ -1,28 +1,24 @@
-#include "http_server.h"
+#include "leaderboard.h"
 #include "json.hpp"
-
 #include <algorithm>
 #include <limits>
 
 using nlohmann::json;
 
-bool HttpServer::Run(int port)
+void Leaderboard::RegisterRoutes(httplib::Server& server)
 {
-    httplib::Server server;
+    server.Get("/leaderboard", [this](const httplib::Request& request, httplib::Response& response)
+    {
+        OnLeaderboardRequested(request, response);
+    });
 
-    server.Get("/health", OnHealthRequested);
-    server.Get("/leaderboard", [this](const httplib::Request& request, httplib::Response& response) { OnLeaderboardRequested(request, response); });
-    server.Post("/scores", [this](const httplib::Request& request, httplib::Response& response) { OnScoreSubmitted(request, response); });
-
-    return server.listen("127.0.0.1", port);
+    server.Post("/scores", [this](const httplib::Request& request, httplib::Response& response)
+    {
+        OnScoreSubmitted(request, response);
+    });
 }
 
-void HttpServer::OnHealthRequested(const httplib::Request&, httplib::Response& response)
-{
-    response.set_content("ok", "text/plain");
-}
-
-void HttpServer::OnLeaderboardRequested(const httplib::Request&, httplib::Response& response)
+void Leaderboard::OnLeaderboardRequested(const httplib::Request&, httplib::Response& response)
 {
     json leaderboard = json::array();
 
@@ -38,7 +34,7 @@ void HttpServer::OnLeaderboardRequested(const httplib::Request&, httplib::Respon
     response.set_content(leaderboard.dump(), "application/json");
 }
 
-void HttpServer::OnScoreSubmitted(const httplib::Request& request, httplib::Response& response)
+void Leaderboard::OnScoreSubmitted(const httplib::Request& request, httplib::Response& response)
 {
     const json body = json::parse(request.body, nullptr, false);
 

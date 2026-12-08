@@ -1,7 +1,6 @@
 #pragma once
 
 #include "httplib.h"
-
 #include <mutex>
 #include <string>
 #include <vector>
@@ -12,8 +11,12 @@ struct ScoreEntry
     int score;
 };
 
-class HttpServer
+class Leaderboard
 {
+
+public:
+
+    void RegisterRoutes(httplib::Server& server);
 
 private:
 
@@ -24,10 +27,6 @@ private:
 
     void OnLeaderboardRequested(const httplib::Request&, httplib::Response& response);
     void OnScoreSubmitted(const httplib::Request& request, httplib::Response& response);
-
-private:
-
-    static void OnHealthRequested(const httplib::Request&, httplib::Response& response);
 
 public:
 
