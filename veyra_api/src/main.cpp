@@ -1,5 +1,4 @@
 #include "main.h"
-
 #include "modules/leaderboard/controller/leaderboard_controller.h"
 #include <memory>
 #include <utility>
@@ -32,12 +31,12 @@ bool Veyra::VeyraApp::Run()
         std::cout << "Starting Veyra at http://" << Config.Host << ":" << Config.Port << std::endl;
         drogon::app().addListener(Config.Host, Config.Port).run();
 
-        return EXIT_SUCCESS;
+        return true;
     }
     catch (const std::exception& exception)
     {
         std::cerr << "Error initializing configuration: " << exception.what() << std::endl;
-        return EXIT_FAILURE;
+        return false;
     }
 }
 

@@ -8,6 +8,12 @@ namespace Veyra::Leaderboard
     {
     }
 
+    void LeaderboardController::initPathRouting()
+    {
+        ADD_METHOD_TO(LeaderboardController::SubmitScore, "/scores", drogon::Post);
+        ADD_METHOD_TO(LeaderboardController::GetLeaderboard, "/leaderboard", drogon::Get);
+    }
+
     drogon::HttpResponsePtr LeaderboardController::CreateErrorResponse(const std::string& message, drogon::HttpStatusCode status)
     {
         Json::Value body;

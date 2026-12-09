@@ -1,0 +1,103 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "resources": [
+    {
+      "_id": "wrk_9aedcb4304834c348c562c9b49c3bf00",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Veyra API",
+      "scope": "collection",
+      "description": ""
+    },
+    {
+      "_id": "env_9fe3226076b645668bd577c7765ea194",
+      "_type": "environment",
+      "parentId": "wrk_9aedcb4304834c348c562c9b49c3bf00",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://127.0.0.1:8081"
+      }
+    },
+    {
+      "_id": "fld_9fd2484c394e4ebc84d660ed69b05b94",
+      "_type": "request_group",
+      "parentId": "wrk_9aedcb4304834c348c562c9b49c3bf00",
+      "name": "Server",
+      "metaSortKey": 1,
+      "environment": {}
+    },
+    {
+      "_id": "req_3ccf6469d43140788675c1e2e40b4a50",
+      "_type": "request",
+      "parentId": "fld_9fd2484c394e4ebc84d660ed69b05b94",
+      "name": "Verify API",
+      "method": "GET",
+      "url": "{{ _.base_url }}/health",
+      "description": "",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_12feda0b98d340dd9b74f3c721cadf19",
+      "_type": "request",
+      "parentId": "fld_9fd2484c394e4ebc84d660ed69b05b94",
+      "name": "Verify Database",
+      "method": "GET",
+      "url": "{{ _.base_url }}/ready",
+      "description": "",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 2
+    },
+    {
+      "_id": "fld_765cb68e1c9d45ddbdb57b20c5d44f19",
+      "_type": "request_group",
+      "parentId": "wrk_9aedcb4304834c348c562c9b49c3bf00",
+      "name": "Leaderboard",
+      "metaSortKey": 101,
+      "environment": {}
+    },
+    {
+      "_id": "req_80295f2ece3f4e8ab7cec3bb48224c8d",
+      "_type": "request",
+      "parentId": "fld_765cb68e1c9d45ddbdb57b20c5d44f19",
+      "name": "Get Leaderboard",
+      "method": "GET",
+      "url": "{{ _.base_url }}/leaderboard",
+      "description": "",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_c49e592e07ef4ba892dc987e8ddb8409",
+      "_type": "request",
+      "parentId": "fld_765cb68e1c9d45ddbdb57b20c5d44f19",
+      "name": "Send Leaderboard",
+      "method": "POST",
+      "url": "{{ _.base_url }}/scores",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": ""
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 2
+    }
+  ]
+}

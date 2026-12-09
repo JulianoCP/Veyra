@@ -18,17 +18,12 @@ namespace Veyra::Leaderboard
 
         public:
 
-            METHOD_LIST_BEGIN
-
-                ADD_METHOD_TO(LeaderboardController::GetLeaderboard, "/leaderboard", drogon::Get);
-                ADD_METHOD_TO(LeaderboardController::SubmitScore, "/scores", drogon::Post);
-
-            METHOD_LIST_END
+        void GetLeaderboard(const drogon::HttpRequestPtr& request, ResponseCallback&& callback);
+        void SubmitScore(const drogon::HttpRequestPtr& request, ResponseCallback&& callback);
 
         public:
 
-            void GetLeaderboard(const drogon::HttpRequestPtr& request, ResponseCallback&& callback);
-            void SubmitScore(const drogon::HttpRequestPtr& request, ResponseCallback&& callback);
+            static void initPathRouting();
 
         private:
 
