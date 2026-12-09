@@ -1,0 +1,36 @@
+services:
+  dev:
+    build:
+      context: ./veyra_api
+      dockerfile: Dockerfile
+      target: development
+
+    working_dir: /workspaces/Veyra
+
+    volumes:
+      - .:/workspaces/Veyra
+
+    environment:
+      VEYRA_HOST: 0.0.0.0
+      VEYRA_PORT: "8082"
+
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: veyra
+      PGUSER: veyra
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+      migrations:
+        condition: service_completed_successfully
+
+    ports:
+      - "127.0.0.1:8082:8082"
+
+    cap_add:
+      - SYS_PTRACE
+
+    command: sleep infinity

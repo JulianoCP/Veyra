@@ -1,14 +1,18 @@
 # =========================================================
-# BUILD STAGE
+# DEVELOPMENT STAGE
 # =========================================================
 
-FROM debian:trixie-slim AS build
+FROM debian:trixie-slim AS development
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         cmake \
         g++ \
         make \
+        gdb \
+        git \
+        curl \
+        ca-certificates \
         libdrogon-dev \
         libjsoncpp-dev \
         libpq-dev \
@@ -22,6 +26,12 @@ RUN apt-get update \
         libyaml-cpp-dev \
     && rm -rf /var/lib/apt/lists/*
 
+# =========================================================
+# BUILD STAGE
+# =========================================================
+
+FROM development AS build
+
 WORKDIR /src
 
 COPY CMakeLists.txt .
@@ -34,7 +44,7 @@ RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
 # RUNTIME STAGE
 # =========================================================
 
-FROM debian:trixie-slim
+FROM debian:trixie-slim AS runtime
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \

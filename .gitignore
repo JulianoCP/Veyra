@@ -1,16 +1,23 @@
-# Ignore Visual Studio files
+# Build directories
 build/
-build-vs/
-/.vscode/
+build-*/
+
+# Visual Studio
 .vs/
 
-# Artifacts
+# VS Code
+/.vscode/*
+!/.vscode/launch.json
+!/.vscode/tasks.json
+
+# Compiled files
 *.exe
 *.obj
+*.o
 *.pdb
 *.ilk
 
 # Environment variables
 .env
 .env.*
-!.env.example
+!.env.base
