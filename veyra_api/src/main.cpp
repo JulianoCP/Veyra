@@ -1,4 +1,8 @@
 #include "main.h"
+
+#include "modules/leaderboard/controller/leaderboard_controller.h"
+#include <memory>
+#include <utility>
 #include <cstdlib>
 #include <utility>
 #include <iostream>
@@ -22,8 +26,7 @@ bool Veyra::VeyraApp::Run()
     try
     {
         InitializeConfig();
-        DatabaseClient.Initialize();
-        
+        InitializeModules();
         RegisterRoutes();
 
         std::cout << "Starting Veyra at http://" << Config.Host << ":" << Config.Port << std::endl;
@@ -42,6 +45,17 @@ void Veyra::VeyraApp::InitializeConfig()
 {
     if (const char* host = std::getenv("VEYRA_HOST")) { Config.Host = host; }  
     if (const char* port = std::getenv("VEYRA_PORT")) { Config.Port = std::atoi(port); }
+
+    DatabaseClient.Initialize();
+}
+
+void Veyra::VeyraApp::InitializeModules()
+{
+    Veyra::Leaderboard::LeaderboardRepository repository(DatabaseClient.GetClient());
+    Veyra::Leaderboard::LeaderboardService service(std::move(repository));
+
+    auto controller = std::make_shared<Veyra::Leaderboard::LeaderboardController>(std::move(service));
+    drogon::app().registerController(controller);
 }
 
 void Veyra::VeyraApp::RegisterRoutes()

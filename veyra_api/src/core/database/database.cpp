@@ -29,4 +29,9 @@ namespace Veyra
             }
         );
     }
+
+    drogon::orm::DbClientPtr Database::GetClient() const
+    {
+        return Client;
+    }
 }

@@ -32,6 +32,7 @@ namespace Veyra
             
             void RegisterRoutes();
             void InitializeConfig();
+            void InitializeModules();
 
          private:
 

@@ -13,6 +13,10 @@ namespace Veyra
 
             using HealthCallback = std::function<void(bool)>;
 
+        public:
+
+            drogon::orm::DbClientPtr GetClient() const;
+
         private:
 
             static constexpr std::size_t ConnectionCount = 4;

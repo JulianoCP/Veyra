@@ -1,38 +1,43 @@
 #include "leaderboard_service.h"
 
-#include <algorithm>
+#include <utility>
 
 namespace Veyra::Leaderboard
 {
-    bool LeaderboardService::SubmitScore(const ScoreEntry& entry)
+    LeaderboardService::LeaderboardService(LeaderboardRepository repository) : Repository(std::move(repository))
+    {
+    }
+
+    void LeaderboardService::SubmitScore(const ScoreEntry& entry, SubmitCallback callback) const
     {
         if (!IsValidScore(entry))
         {
-            return false;
+            callback(SubmitResult::Invalid);
+            return;
         }
 
-        std::lock_guard<std::mutex> lock(ScoresMutex);
-
-        const auto position = std::find_if(Scores.begin(), Scores.end(),[&entry](const ScoreEntry& existing) {  return existing.Score < entry.Score; } );
-        Scores.insert(position, entry);
-
-        if (Scores.size() > MaxEntries)
-        {
-            Scores.pop_back();
-        }
-
-        return true;
+        Repository.InsertScore(entry, [callback = std::move(callback)](bool success)
+            {
+                if (success)
+                {
+                    callback(SubmitResult::Success);
+                }
+                else
+                {
+                    callback(SubmitResult::DatabaseError);
+                }
+            }
+        );
     }
 
-    std::vector<ScoreEntry> LeaderboardService::GetLeaderboard()
+    void LeaderboardService::GetLeaderboard(QueryCallback callback) const
     {
-        std::lock_guard<std::mutex> lock(ScoresMutex);
-        return Scores;
+        Repository.GetTopScores(MaxEntries, std::move(callback));
     }
 
     bool LeaderboardService::IsValidScore(const ScoreEntry& entry) const
     {
-        if (entry.Score < 0 || entry.Player.empty() || entry.Player.size() > MaxPlayerNameLength || entry.Player.find_first_not_of(" \t\r\n") == std::string::npos)
+        if (entry.Score < 0 || entry.Player.empty() || entry.Player.size() > MaxPlayerNameLength || entry.Player.find_first_not_of(" \t\r\n") == std::string::npos || entry.Player.find('\0') != std::string::npos)
         {
             return false;
         }

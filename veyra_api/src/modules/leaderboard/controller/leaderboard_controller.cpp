@@ -1,26 +1,52 @@
 #include "leaderboard_controller.h"
 
+#include <utility>
+
 namespace Veyra::Leaderboard
 {
-    void LeaderboardController::GetLeaderboard(const drogon::HttpRequestPtr& request, ResponseCallback&& callback)
+    LeaderboardController::LeaderboardController(LeaderboardService service) : Service(std::move(service))
     {
-        const auto scores = Service.GetLeaderboard();
-        Json::Value leaderboard(Json::arrayValue);
+    }
 
-        for (const ScoreEntry& entry : scores)
-        {
-            Json::Value item;
+    drogon::HttpResponsePtr LeaderboardController::CreateErrorResponse(const std::string& message, drogon::HttpStatusCode status)
+    {
+        Json::Value body;
+        body["error"] = message;
 
-            item["player"] = entry.Player;
-            item["score"] = entry.Score;
+        auto response = drogon::HttpResponse::newHttpJsonResponse(body);
+        response->setStatusCode(status);
 
-            leaderboard.append(item);
-        }
+        return response;
+    }
 
-        auto response = drogon::HttpResponse::newHttpJsonResponse(leaderboard);
-        response->setStatusCode(drogon::k200OK);
+    void LeaderboardController::GetLeaderboard(const drogon::HttpRequestPtr&, ResponseCallback&& callback)
+    {
+        Service.GetLeaderboard([callback = std::move(callback)](std::optional<std::vector<ScoreEntry>> scores)
+            {
+                if (!scores.has_value())
+                {
+                    callback(CreateErrorResponse("Failed to retrieve leaderboard", drogon::k500InternalServerError));
+                    return;
+                }
 
-        callback(response);
+                Json::Value leaderboard(Json::arrayValue);
+
+                for (const ScoreEntry& entry : *scores)
+                {
+                    Json::Value item;
+
+                    item["player"] = entry.Player;
+                    item["score"] = entry.Score;
+
+                    leaderboard.append(item);
+                }
+
+                auto response = drogon::HttpResponse::newHttpJsonResponse(leaderboard);
+                response->setStatusCode(drogon::k200OK);
+
+                callback(response);
+            }
+        );
     }
 
     void LeaderboardController::SubmitScore(const drogon::HttpRequestPtr& request, ResponseCallback&& callback)
@@ -29,14 +55,7 @@ namespace Veyra::Leaderboard
 
         if (!body || !body->isObject() || !(*body)["player"].isString() || !(*body)["score"].isIntegral() || !(*body)["score"].isInt())
         {
-            Json::Value error;
-
-            error["error"] = "Invalid request body";
-
-            auto response = drogon::HttpResponse::newHttpJsonResponse(error);
-            response->setStatusCode(drogon::k400BadRequest);
-
-            callback(response);
+            callback(CreateErrorResponse("Invalid request body", drogon::k400BadRequest));
             return;
         }
 
@@ -45,26 +64,30 @@ namespace Veyra::Leaderboard
         entry.Player = (*body)["player"].asString();
         entry.Score = (*body)["score"].asInt();
 
-        if (!Service.SubmitScore(entry))
-        {
-            Json::Value error;
-            error["error"] = "Invalid player name or score";
+        Service.SubmitScore(entry, [callback = std::move(callback), entry](SubmitResult result)
+            {
+                if (result == SubmitResult::Invalid)
+                {
+                    callback(CreateErrorResponse("Invalid player name or score", drogon::k400BadRequest));
+                    return;
+                }
 
-            auto response = drogon::HttpResponse::newHttpJsonResponse(error);
-            response->setStatusCode(drogon::k400BadRequest);
+                if (result == SubmitResult::DatabaseError)
+                {
+                    callback(CreateErrorResponse( "Failed to save score", drogon::k500InternalServerError));
+                    return;
+                }
 
-            callback(response);
-            return;
-        }
+                Json::Value body;
 
-        Json::Value result;
+                body["player"] = entry.Player;
+                body["score"] = entry.Score;
 
-        result["player"] = entry.Player;
-        result["score"] = entry.Score;
+                auto response = drogon::HttpResponse::newHttpJsonResponse(body);
+                response->setStatusCode(drogon::k201Created);
 
-        auto response = drogon::HttpResponse::newHttpJsonResponse(result);
-        response->setStatusCode(drogon::k201Created);
-
-        callback(response);
+                callback(response);
+            }
+        );
     }
 }

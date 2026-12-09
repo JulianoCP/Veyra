@@ -6,7 +6,7 @@
 
 namespace Veyra::Leaderboard
 {
-    class LeaderboardController : public drogon::HttpController<LeaderboardController>
+    class LeaderboardController : public drogon::HttpController<LeaderboardController, false>
     {
         private:
 
@@ -29,6 +29,14 @@ namespace Veyra::Leaderboard
 
             void GetLeaderboard(const drogon::HttpRequestPtr& request, ResponseCallback&& callback);
             void SubmitScore(const drogon::HttpRequestPtr& request, ResponseCallback&& callback);
+
+        private:
+
+            static drogon::HttpResponsePtr CreateErrorResponse(const std::string& message, drogon::HttpStatusCode status);
+
+        public:
+
+            explicit LeaderboardController(LeaderboardService service);
 
     };
 }
