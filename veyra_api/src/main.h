@@ -1,7 +1,7 @@
 #pragma once
 
 #include "httplib.h"
-#include "leaderboard/leaderboard.h"
+#include "modules/leaderboard/leaderboard.h"
 #include <string>
 
 struct ServerConfig

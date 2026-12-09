@@ -4,7 +4,7 @@
     <ClCompile Include="C:\Users\pylio\Documents\GitHub\Veyra\veyra_api\src\main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="C:\Users\pylio\Documents\GitHub\Veyra\veyra_api\src\leaderboard\leaderboard.cpp">
+    <ClCompile Include="C:\Users\pylio\Documents\GitHub\Veyra\veyra_api\src\modules\leaderboard\leaderboard.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
