@@ -1,33 +1,42 @@
 #pragma once
 
+#include "core/database/database.h"
 #include <drogon/drogon.h>
 #include <functional>
 #include <string>
 
-struct ServerConfig
+namespace Veyra
 {
-    std::string Host = "127.0.0.1";
-    int Port = 8080;
-};
+    struct ServerConfig
+    {
+        std::string Host = "127.0.0.1";
+        int Port = 8080;
+    };
 
-class VeyraApp
-{
+    class VeyraApp
+    {
+        public:
+        
+            ServerConfig Config;
+            Veyra::Database DatabaseClient;
 
-public:
+        public:
 
-    ServerConfig Config;
+            using ResponseCallback = std::function<void(const drogon::HttpResponsePtr&)>;
 
-public:
+        public:
 
-    bool Run();
+            bool Run();
 
-private:
+         private:
+            
+            void RegisterRoutes();
+            void InitializeConfig();
 
-    static void OnHealthRequested(const drogon::HttpRequestPtr& request, std::function<void(const drogon::HttpResponsePtr&)>&& callback);
+         private:
 
-private:
+            static void OnHealthRequested(const drogon::HttpRequestPtr& request, std::function<void(const drogon::HttpResponsePtr&)>&& callback);
+            void OnReadyRequested(const drogon::HttpRequestPtr& request, ResponseCallback&& callback);
 
-    void RegisterRoutes();
-    void InitializeConfig();
-
-};
+    };
+}

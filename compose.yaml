@@ -1,14 +1,35 @@
 services:
   db:
     image: postgres:17
+
     environment:
       POSTGRES_DB: veyra
       POSTGRES_USER: veyra
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD on terminal}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
+
     volumes:
       - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U veyra -d veyra"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   api:
     build: ./veyra_api
+
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: veyra
+      PGUSER: veyra
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
+
+    depends_on:
+      db:
+        condition: service_healthy
+
     ports:
       - "127.0.0.1:8081:8080"
 

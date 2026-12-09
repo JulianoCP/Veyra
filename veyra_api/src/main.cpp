@@ -1,26 +1,29 @@
 #include "main.h"
 #include <cstdlib>
+#include <utility>
 #include <iostream>
 #include <exception>
 
 int main()
 {
-    VeyraApp veyraApp;
+    Veyra::VeyraApp veyraApp;
     
     if (!veyraApp.Run())
     {
-        std::cerr << "Failed to start Veyra\n";
+        std::cerr << "Failed to start Veyra" << std::endl;
         return EXIT_FAILURE;
     }
 
     return EXIT_SUCCESS;
 }
 
-bool VeyraApp::Run()
+bool Veyra::VeyraApp::Run()
 {
     try
     {
         InitializeConfig();
+        DatabaseClient.Initialize();
+        
         RegisterRoutes();
 
         std::cout << "Starting Veyra at http://" << Config.Host << ":" << Config.Port << std::endl;
@@ -30,23 +33,24 @@ bool VeyraApp::Run()
     }
     catch (const std::exception& exception)
     {
-        std::cerr << "Error initializing configuration: " << exception.what() << '\n';
+        std::cerr << "Error initializing configuration: " << exception.what() << std::endl;
         return EXIT_FAILURE;
     }
 }
 
-void VeyraApp::InitializeConfig()
+void Veyra::VeyraApp::InitializeConfig()
 {
     if (const char* host = std::getenv("VEYRA_HOST")) { Config.Host = host; }  
     if (const char* port = std::getenv("VEYRA_PORT")) { Config.Port = std::atoi(port); }
 }
 
-void VeyraApp::RegisterRoutes()
+void Veyra::VeyraApp::RegisterRoutes()
 {
-    drogon::app().registerHandler("/health", &VeyraApp::OnHealthRequested, {drogon::Get});
+    drogon::app().registerHandler("/health", &Veyra::VeyraApp::OnHealthRequested, {drogon::Get});
+    drogon::app().registerHandler("/ready", [this](const drogon::HttpRequestPtr& request, ResponseCallback&& callback) { OnReadyRequested(request, std::move(callback)); }, {drogon::Get});
 }
 
-void VeyraApp::OnHealthRequested(const drogon::HttpRequestPtr&, std::function<void(const drogon::HttpResponsePtr&)>&& callback)
+void Veyra::VeyraApp::OnHealthRequested(const drogon::HttpRequestPtr&, std::function<void(const drogon::HttpResponsePtr&)>&& callback)
 {
     auto response = drogon::HttpResponse::newHttpResponse();
 
@@ -55,4 +59,27 @@ void VeyraApp::OnHealthRequested(const drogon::HttpRequestPtr&, std::function<vo
     response->setBody("ok");
 
     callback(response);
+}
+
+void Veyra::VeyraApp::OnReadyRequested( const drogon::HttpRequestPtr&, ResponseCallback&& callback)
+{
+    DatabaseClient.CheckHealth([callback = std::move(callback)](bool success)
+        {
+            auto response = drogon::HttpResponse::newHttpResponse();
+            response->setContentTypeCode(drogon::CT_TEXT_PLAIN);
+
+            if (success)
+            {
+                response->setStatusCode(drogon::k200OK);
+                response->setBody("ready");
+            }
+            else
+            {
+                response->setStatusCode(drogon::k503ServiceUnavailable);
+                response->setBody("Database unavailable");
+            }
+
+            callback(response);
+        }
+    );
 }

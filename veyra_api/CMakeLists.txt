@@ -21,6 +21,7 @@ find_package(Drogon CONFIG REQUIRED)
 
 add_executable(veyra_api
     src/main.cpp
+    src/core/database/database.cpp
     src/modules/leaderboard/controller/leaderboard_controller.cpp
     src/modules/leaderboard/service/leaderboard_service.cpp
 )
