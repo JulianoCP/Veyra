@@ -1,3 +1,0 @@
-C:/Users/pylio/Documents/GitHub/Veyra/veyra_api/build-veyra/CMakeFiles/veyra_api.dir
-C:/Users/pylio/Documents/GitHub/Veyra/veyra_api/build-veyra/CMakeFiles/ALL_BUILD.dir
-C:/Users/pylio/Documents/GitHub/Veyra/veyra_api/build-veyra/CMakeFiles/ZERO_CHECK.dir
