@@ -1,7 +1,7 @@
 #pragma once
 
-#include "httplib.h"
-#include "modules/leaderboard/leaderboard.h"
+#include <drogon/drogon.h>
+#include <functional>
 #include <string>
 
 struct ServerConfig
@@ -16,11 +16,6 @@ class VeyraApp
 public:
 
     ServerConfig Config;
-    Leaderboard LeaderboardApi;
-    
-private:
-
-    httplib::Server RequestServer;
 
 public:
 
@@ -28,11 +23,11 @@ public:
 
 private:
 
-    static void OnHealthRequested(const httplib::Request&, httplib::Response& response);
+    static void OnHealthRequested(const drogon::HttpRequestPtr& request, std::function<void(const drogon::HttpResponsePtr&)>&& callback);
 
 private:
 
-    void LoadVariables();
-    void InitRequestServer();
+    void RegisterRoutes();
+    void InitializeConfig();
 
 };

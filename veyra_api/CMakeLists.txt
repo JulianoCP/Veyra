@@ -1,6 +1,48 @@
 cmake_minimum_required(VERSION 3.20)
 project(Veyra LANGUAGES CXX)
 
-add_executable(veyra_api src/main.cpp src/modules/leaderboard/leaderboard.cpp)
-target_compile_features(veyra_api PRIVATE cxx_std_17)
-target_include_directories(veyra_api PRIVATE third_party)
+# =========================================================
+# C++ Configuration
+# =========================================================
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# =========================================================
+# Dependencies
+# =========================================================
+
+find_package(Drogon CONFIG REQUIRED)
+
+# =========================================================
+# Application
+# =========================================================
+
+add_executable(veyra_api
+    src/main.cpp
+    src/modules/leaderboard/controller/leaderboard_controller.cpp
+    src/modules/leaderboard/service/leaderboard_service.cpp
+)
+
+set_target_properties(veyra_api PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
+)
+
+# =========================================================
+# Include Directories
+# =========================================================
+
+target_include_directories(veyra_api PRIVATE
+    src
+)
+
+# =========================================================
+# Libraries
+# =========================================================
+
+target_link_libraries(veyra_api PRIVATE
+    Drogon::Drogon
+)

@@ -1,6 +1,7 @@
 #include "main.h"
-#include <iostream>
 #include <cstdlib>
+#include <iostream>
+#include <exception>
 
 int main()
 {
@@ -9,43 +10,49 @@ int main()
     if (!veyraApp.Run())
     {
         std::cerr << "Failed to start Veyra\n";
-        return 1;
+        return EXIT_FAILURE;
     }
 
-    return 0;
+    return EXIT_SUCCESS;
 }
 
 bool VeyraApp::Run()
 {
-    LoadVariables();
-    InitRequestServer();
-
-    std::cout << "Starting Veyra at http://" << Config.Host << ':' << Config.Port << '\n';
-
-    if (!RequestServer.listen(Config.Host, Config.Port))
+    try
     {
-        std::cerr << "Failed to listen on " << Config.Host << ':' << Config.Port << '\n';
-        return 1;
+        InitializeConfig();
+        RegisterRoutes();
+
+        std::cout << "Starting Veyra at http://" << Config.Host << ":" << Config.Port << std::endl;
+        drogon::app().addListener(Config.Host, Config.Port).run();
+
+        return EXIT_SUCCESS;
     }
-    
-    return 0;
-}
-
-void VeyraApp::LoadVariables()
-{
-    if (const char* host = std::getenv("VEYRA_HOST"))
+    catch (const std::exception& exception)
     {
-        Config.Host = host;
+        std::cerr << "Error initializing configuration: " << exception.what() << '\n';
+        return EXIT_FAILURE;
     }
 }
 
-void VeyraApp::InitRequestServer()
+void VeyraApp::InitializeConfig()
 {
-    RequestServer.Get("/health", OnHealthRequested);
-    LeaderboardApi.RegisterRoutes(RequestServer);
+    if (const char* host = std::getenv("VEYRA_HOST")) { Config.Host = host; }  
+    if (const char* port = std::getenv("VEYRA_PORT")) { Config.Port = std::atoi(port); }
 }
 
-void VeyraApp::OnHealthRequested(const httplib::Request&, httplib::Response& response)
+void VeyraApp::RegisterRoutes()
 {
-    response.set_content("ok", "text/plain");
+    drogon::app().registerHandler("/health", &VeyraApp::OnHealthRequested, {drogon::Get});
+}
+
+void VeyraApp::OnHealthRequested(const drogon::HttpRequestPtr&, std::function<void(const drogon::HttpResponsePtr&)>&& callback)
+{
+    auto response = drogon::HttpResponse::newHttpResponse();
+
+    response->setStatusCode(drogon::k200OK);
+    response->setContentTypeCode(drogon::CT_TEXT_PLAIN);
+    response->setBody("ok");
+
+    callback(response);
 }
