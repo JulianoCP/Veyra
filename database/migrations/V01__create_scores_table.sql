@@ -1,0 +1,8 @@
+CREATE TABLE scores
+(
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    player TEXT NOT NULL,
+
+    score INTEGER NOT NULL CHECK (score >= 0)
+);

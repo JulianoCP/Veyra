@@ -16,6 +16,25 @@ services:
       timeout: 5s
       retries: 5
 
+  migrations:
+    image: flyway/flyway:11.13.2
+
+    environment:
+      FLYWAY_URL: jdbc:postgresql://db:5432/veyra
+      FLYWAY_USER: veyra
+      FLYWAY_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+      FLYWAY_VALIDATE_MIGRATION_NAMING: "true"
+
+    volumes:
+      - ./database/migrations:/flyway/sql:ro
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    command: migrate
+
   api:
     build: ./veyra_api
 
@@ -29,6 +48,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
 
     ports:
       - "127.0.0.1:8081:8080"
