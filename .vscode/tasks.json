@@ -1,6 +1,5 @@
 {
     "version": "2.0.0",
-
     "tasks": [
         {
             "label": "Veyra: Configure Debug",
@@ -18,7 +17,6 @@
                 "$gcc"
             ]
         },
-
         {
             "label": "Veyra: Build Debug",
             "type": "process",
