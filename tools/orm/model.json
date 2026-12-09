@@ -1,0 +1,15 @@
+{
+    "rdbms": "postgresql",
+    "host": "db",
+    "port": 5432,
+    "dbname": "veyra",
+    "user": "veyra",
+    "passwd": "",
+    "tables": [
+        "scores"
+    ],
+    "relationships": {
+        "enabled": false,
+        "items": []
+    }
+}

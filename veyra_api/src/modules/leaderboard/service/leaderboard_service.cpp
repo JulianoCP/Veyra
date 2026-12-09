@@ -32,7 +32,7 @@ namespace Veyra::Leaderboard
 
     void LeaderboardService::GetLeaderboard(QueryCallback callback) const
     {
-        Repository.GetTopScores(MaxEntries, std::move(callback));
+        Repository.GetScores(MaxEntries, std::move(callback));
     }
 
     bool LeaderboardService::IsValidScore(const ScoreEntry& entry) const

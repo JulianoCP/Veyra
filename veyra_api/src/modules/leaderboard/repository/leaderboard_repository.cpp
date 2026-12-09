@@ -1,54 +1,62 @@
 #include "leaderboard_repository.h"
-
+#include "core/database/generated/Scores.h"
+#include <drogon/orm/Mapper.h>
 #include <iostream>
 #include <utility>
 
 namespace Veyra::Leaderboard
 {
+    using ScoreModel = drogon_model::veyra::Scores;
+    using ScoreMapper = drogon::orm::Mapper<ScoreModel>;
+    using SortOrder = drogon::orm::SortOrder;
+
     LeaderboardRepository::LeaderboardRepository(drogon::orm::DbClientPtr client) : Client(std::move(client))
     {
     }
 
     void LeaderboardRepository::InsertScore(const ScoreEntry& entry, InsertCallback callback) const
     {
-        Client->execSqlAsync(
-            "INSERT INTO scores (player, score) "
-            "VALUES ($1, $2)",
+        ScoreModel model;
+        ScoreMapper mapper(Client);
 
-            [callback](const drogon::orm::Result& result)
+        model.setPlayer(entry.Player);
+        model.setScore(entry.Score);
+
+        mapper.insert(model, [callback](const ScoreModel&)
             {
-                callback(result.affectedRows() == 1);
+                callback(true);
             },
 
             [callback](const drogon::orm::DrogonDbException& error)
             {
                 std::cerr << "Failed to insert score: " << error.base().what() << std::endl;
                 callback(false);
-            },
-
-            entry.Player,
-            entry.Score
+            }
         );
     }
 
-    void LeaderboardRepository::GetTopScores(int limit, QueryCallback callback) const
+    void LeaderboardRepository::GetScores(int limit, QueryCallback callback) const
     {
-        Client->execSqlAsync(
-            "SELECT player, score FROM scores "
-            "ORDER BY score DESC, id ASC "
-            "LIMIT $1::integer",
+        if (limit <= 0)
+        {
+            callback(std::vector<ScoreEntry>{});
+            return;
+        }
 
-            [callback](const drogon::orm::Result& result)
+        ScoreMapper mapper(Client);
+
+        mapper.orderBy(ScoreModel::Cols::_score, SortOrder::DESC).orderBy(ScoreModel::Cols::_id, SortOrder::ASC).limit(static_cast<std::size_t>(limit)).findAll([callback](const std::vector<ScoreModel>& models)
             {
                 std::vector<ScoreEntry> scores;
-                scores.reserve(result.size());
 
-                for (const auto& row : result)
+                scores.reserve(models.size());
+
+                for (const ScoreModel& model : models)
                 {
                     ScoreEntry entry;
 
-                    entry.Player = row["player"].as<std::string>();
-                    entry.Score = row["score"].as<int>();
+                    entry.Player = model.getValueOfPlayer();
+                    entry.Score = model.getValueOfScore();
 
                     scores.push_back(std::move(entry));
                 }
@@ -60,9 +68,7 @@ namespace Veyra::Leaderboard
             {
                 std::cerr << "Failed to retrieve scores: " << error.base().what() << std::endl;
                 callback(std::nullopt);
-            },
-
-            limit
+            }
         );
     }
 }

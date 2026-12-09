@@ -35,6 +35,39 @@ services:
 
     command: migrate
 
+  orm:
+    build: ./tools/orm
+
+    profiles:
+      - tools
+
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+      migrations:
+        condition: service_completed_successfully
+
+    volumes:
+      - ./veyra_api/src/core/database/generated:/output
+
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        mkdir -p /tmp/models
+
+        jq '.passwd = env.POSTGRES_PASSWORD' \
+          /generator/model.json > /tmp/models/model.json
+
+        drogon_ctl create model /tmp/models
+
+        cp /tmp/models/*.h /output/
+        cp /tmp/models/*.cc /output/
+
   api:
     build: ./veyra_api
 

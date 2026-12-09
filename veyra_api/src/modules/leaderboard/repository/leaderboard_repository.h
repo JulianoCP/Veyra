@@ -22,7 +22,7 @@ namespace Veyra::Leaderboard
         public:
             
             void InsertScore(const ScoreEntry& entry, InsertCallback callback) const;
-            void GetTopScores(int limit, QueryCallback callback) const;
+            void GetScores(int limit, QueryCallback callback) const;
             
         public:
 
