@@ -90,7 +90,40 @@ Flyway applies versioned SQL migrations and records which versions have run.
 
 Add a new migration for each schema change. Keep previously applied migrations intact. When mapped columns change, regenerate the Drogon models from the updated database and review the generated diff.
 
-## Planned tests
+## Running the tests
 
-- **Unit** — Verify that the service rejects blank names, oversized names and negative scores before writing to the database.
-- **Integration** — Run migrations on an empty PostgreSQL database, submit scores through HTTP and verify the ten-entry limit and tie ordering.
+### Unit tests
+
+Open the repository in the VS Code Dev Container. From the repository root, run:
+
+```bash
+cd veyra_api
+cmake -S . -B build-dev -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+cmake --build build-dev --target veyra_unit_tests --parallel
+ctest --test-dir build-dev --output-on-failure
+```
+
+The GoogleTest suite exercises the leaderboard service with a GoogleMock repository. It runs without starting the API or PostgreSQL.
+
+| Scenario | Expected behavior |
+| --- | --- |
+| Negative score | Reject the score without calling the repository. |
+| Zero score | Submit the entry once and report success when the repository saves it. |
+| Insert failure | Report a database error to the caller. |
+| Empty leaderboard | Request ten entries and return an empty result list. |
+| Query failure | Notify the caller of the failure exactly once. |
+
+### Integration tests
+
+With Docker Desktop running and the root `.env` configured as described above, open **Windows PowerShell** at the repository root and run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ".\veyra_api\tests\integration\leaderboard.ps1"
+```
+
+The script starts PostgreSQL in a separate Compose project, applies the Flyway migrations to an empty database, builds the API and waits for `/ready` on a dynamically assigned local port. It checks two scenarios over HTTP:
+
+1. **Submit and retrieve a score.** Posting Flora’s score of 150 returns HTTP 201. Reading the leaderboard returns HTTP 200 with that player and score.
+2. **Rank eleven submissions.** The leaderboard returns exactly ten entries in descending score order. Flora appears before Ordum when both have 150 points because her submission has the lower ID. The lowest score is excluded.
+
+A successful run prints two `PASS` messages. The script then removes the test containers, volume and network.
