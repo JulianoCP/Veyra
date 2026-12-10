@@ -1,8 +1,9 @@
 #pragma once
 
-#include "modules/leaderboard/repository/leaderboard_repository.h"
+#include "modules/leaderboard/repository/interface_leaderboard_repository.h"
 #include <cstddef>
 #include <functional>
+#include <memory>
 
 namespace Veyra::Leaderboard
 {
@@ -17,14 +18,14 @@ namespace Veyra::Leaderboard
     {
         private:
 
-            LeaderboardRepository Repository;
+            std::shared_ptr<ILeaderboardRepository> Repository;
             static constexpr int MaxEntries = 10;
             static constexpr std::size_t MaxPlayerNameLength = 64;
 
         public:
 
             using SubmitCallback = std::function<void(SubmitResult)>;
-            using QueryCallback = LeaderboardRepository::QueryCallback;
+            using QueryCallback = ILeaderboardRepository::QueryCallback;
 
         public:
 
@@ -37,7 +38,7 @@ namespace Veyra::Leaderboard
         
         public:
         
-            explicit LeaderboardService(LeaderboardRepository repository);
+            explicit LeaderboardService(std::shared_ptr<ILeaderboardRepository> repository);
 
     };
 }

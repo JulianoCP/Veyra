@@ -1,11 +1,16 @@
 #include "leaderboard_service.h"
 
+#include <stdexcept>
 #include <utility>
 
 namespace Veyra::Leaderboard
 {
-    LeaderboardService::LeaderboardService(LeaderboardRepository repository) : Repository(std::move(repository))
+    LeaderboardService::LeaderboardService(std::shared_ptr<ILeaderboardRepository> repository) : Repository(std::move(repository))
     {
+        if (!Repository)
+        {
+            throw std::invalid_argument("Repository cannot be null");
+        }
     }
 
     void LeaderboardService::SubmitScore(const ScoreEntry& entry, SubmitCallback callback) const
@@ -16,7 +21,7 @@ namespace Veyra::Leaderboard
             return;
         }
 
-        Repository.InsertScore(entry, [callback = std::move(callback)](bool success)
+        Repository->InsertScore(entry, [callback = std::move(callback)](bool success)
             {
                 if (success)
                 {
@@ -32,7 +37,7 @@ namespace Veyra::Leaderboard
 
     void LeaderboardService::GetLeaderboard(QueryCallback callback) const
     {
-        Repository.GetScores(MaxEntries, std::move(callback));
+        Repository->GetScores(MaxEntries, std::move(callback));
     }
 
     bool LeaderboardService::IsValidScore(const ScoreEntry& entry) const

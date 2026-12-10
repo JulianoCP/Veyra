@@ -24,6 +24,8 @@ RUN apt-get update \
         libsqlite3-dev \
         libmariadb-dev \
         libyaml-cpp-dev \
+        libgtest-dev \
+        libgmock-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # =========================================================

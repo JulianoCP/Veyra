@@ -1,5 +1,6 @@
 #include "main.h"
 #include "modules/leaderboard/controller/leaderboard_controller.h"
+#include "modules/leaderboard/repository/leaderboard_repository.h"
 #include <memory>
 #include <utility>
 #include <cstdlib>
@@ -50,7 +51,7 @@ void Veyra::VeyraApp::InitializeConfig()
 
 void Veyra::VeyraApp::InitializeModules()
 {
-    Veyra::Leaderboard::LeaderboardRepository repository(DatabaseClient.GetClient());
+    auto repository = std::make_shared<Veyra::Leaderboard::LeaderboardRepository>(DatabaseClient.GetClient());
     Veyra::Leaderboard::LeaderboardService service(std::move(repository));
 
     auto controller = std::make_shared<Veyra::Leaderboard::LeaderboardController>(std::move(service));

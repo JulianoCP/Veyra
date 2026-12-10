@@ -1,14 +1,11 @@
 #pragma once
 
-#include "modules/leaderboard/models/score_entry.h"
+#include "interface_leaderboard_repository.h"
 #include <drogon/orm/DbClient.h>
-#include <functional>
-#include <optional>
-#include <vector>
 
 namespace Veyra::Leaderboard
 {
-    class LeaderboardRepository
+    class LeaderboardRepository final : public ILeaderboardRepository
     {
         private:
 
@@ -16,17 +13,11 @@ namespace Veyra::Leaderboard
 
         public:
 
-            using InsertCallback = std::function<void(bool)>;
-            using QueryCallback = std::function<void(std::optional<std::vector<ScoreEntry>>)>;
-
-        public:
-            
-            void InsertScore(const ScoreEntry& entry, InsertCallback callback) const;
-            void GetScores(int limit, QueryCallback callback) const;
-            
+            void InsertScore(const ScoreEntry& entry, InsertCallback callback) const override;
+            void GetScores(int limit, QueryCallback callback) const override;
+        
         public:
 
             explicit LeaderboardRepository(drogon::orm::DbClientPtr client);
-            
     };
 }
