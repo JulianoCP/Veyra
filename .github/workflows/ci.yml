@@ -1,0 +1,35 @@
+name: Veyra CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build API and run unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build development image
+        run: docker build --target development --tag veyra-ci:local ./veyra_api
+
+      - name: Compile API and run CTest
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE/veyra_api:/src:ro" \
+            veyra-ci:local sh -ec '
+              cmake -S /src -B /tmp/veyra-build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+              cmake --build /tmp/veyra-build --target veyra_api veyra_unit_tests --parallel 2
+              ctest --test-dir /tmp/veyra-build --output-on-failure --no-tests=error
+            '
