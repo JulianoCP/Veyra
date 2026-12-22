@@ -33,3 +33,9 @@ jobs:
               cmake --build /tmp/veyra-build --target veyra_api veyra_unit_tests --parallel 2
               ctest --test-dir /tmp/veyra-build --output-on-failure --no-tests=error
             '
+      - name: Run leaderboard integration tests
+        shell: pwsh
+        env:
+          POSTGRES_PASSWORD: veyra_ci_test_only
+        run: |
+          ./veyra_api/tests/integration/leaderboard.ps1
